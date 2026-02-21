@@ -17,6 +17,7 @@ class Pipe(Sprite):
         self.gap = self.gamesettings.pipe_gap 
         self.pipeheight = self.gamesettings.pipeheight
         self.pipewidth = self.gamesettings.pipewidth
+        self.xgap = self.pipewidth
         self.bot_pipe_init_pos = (self.pipeheight - self.gap) // 2
         self.top_pipe_init_pos = -1 * self.bot_pipe_init_pos
 
@@ -28,16 +29,16 @@ class Pipe(Sprite):
         self.pipetopcap = self.pipetop_img.get_rect()
         self.pipebottomcap = self.pipetop_img.get_rect()
 
-        self.pipebottom.x = 0
+        self.pipebottom.x = self.xgap
         self.pipebottom.y = self.bot_pipe_init_pos
-        self.pipetop.x = 0
+        self.pipetop.x = self.xgap
         self.pipetop.y = self.top_pipe_init_pos
-        self.pipebottomcap.x = 0
+        self.pipebottomcap.x = self.xgap
         self.pipebottomcap.y = self.bot_pipe_init_pos
-        self.pipetopcap.x = 0
+        self.pipetopcap.x = self.xgap
         self.pipetopcap.y = self.top_pipe_init_pos
-        self.pipebottomcollider = pygame.Rect(0,self.bot_pipe_init_pos,self.pipewidth,self.pipeheight)
-        self.pipetopcollider = pygame.Rect(0, self.top_pipe_init_pos, self.pipewidth, self.pipeheight)
+        self.pipebottomcollider = pygame.Rect(self.xgap,self.bot_pipe_init_pos,self.pipewidth,self.pipeheight)
+        self.pipetopcollider = pygame.Rect(self.xgap, self.top_pipe_init_pos, self.pipewidth, self.pipeheight)
         self.pipecounter = pygame.Rect(self.pipewidth//2, 0, 10, self.gamesettings.height)
 
         self.pipebottom.y += offsety

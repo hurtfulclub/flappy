@@ -1,7 +1,7 @@
 import pygame
 from random import randint
 
-import settings, bird, pipe, ground
+import settings, bird, pipe, ground, counter, dialog
 
 
 class Flappy():
@@ -21,9 +21,12 @@ class Flappy():
         self.bird = bird.Bird(self)
         self.ground = ground.Ground(self)
         self.clock = pygame.time.Clock()
+        self.intro_screen = True
+        self.outro_screen = False
         self.game_active = False
         self.is_collided = False
-        self.counter = 0
+        self.counter = counter.Counter(self)
+        self.dialog_run = dialog.Dialog(self)
         self.running = True
 
     #function to run game & button presses
@@ -41,9 +44,20 @@ class Flappy():
                     if event.key == pygame.K_q:
                         self.running = False
                     if event.key == pygame.K_SPACE:
-                        if not self.is_collided:
+                        if not self.is_collided and not self.intro_screen:
                             self.game_active = True
                             self.bird_jump()
+                if event.type == pygame.MOUSEBUTTONDOWN:
+                    pos = pygame.mouse.get_pos()
+                    if self.dialog_run.get_start().collidepoint(pos):
+                        if self.intro_screen:
+                            self.intro_screen = False
+                        elif self.outro_screen:
+                            self.bird.reset_bird()
+                            self.counter.reset_score()
+                            self.outro_screen = False
+                            self.is_collided = False
+                            self.reset_pipes()
 
             self.draw_screen()
             self.clock.tick(60)
@@ -57,7 +71,15 @@ class Flappy():
         self.pipe_draw()
         self.pipe_update()
         self.ground_draw()
-        self.bird_update()
+        if self.intro_screen:
+            self.dialog_run.draw_intro_screen()
+        elif self.outro_screen:
+            self.print_score()
+            self.bird_update()
+            self.dialog_run.draw_outro_screen()
+        else:
+            self.bird_update()
+            self.print_score()
         pygame.display.flip()
 
     #creates pipes
@@ -113,8 +135,8 @@ class Flappy():
         for pipe in self.pipes:
             if self.bird.rect.colliderect(pipe.get_counter().rect):
                 pipe.remove_counter()
-                self.counter += 1
-                print(self.counter)
+                self.counter.increase_score()
+                print(self.counter.score)
             if (
                 self.bird.rect.colliderect(pipe.get_top_pipe().rect)
                 or self.bird.rect.colliderect(pipe.get_bottom_pipe().rect)
@@ -123,11 +145,20 @@ class Flappy():
                 print("collided")
                 self.is_collided = True
                 self.game_active = False
+                self.outro_screen = True
+
 
     def scale_img(self):
         if self.screeneheight >= self.screenwidth:
             factor = (self.screeneheight - self.ground.ground_height) / self.background_img.get_rect().height
             self.background_img = pygame.transform.scale_by(self.background_img, factor)
+
+    def print_score(self):
+        self.counter.draw_score(self.screen)
+    
+    def reset_pipes(self):
+        for pipe in self.pipes:
+            self.pipes.remove(pipe)
 
 if __name__ == "__main__":
     flappy = Flappy()

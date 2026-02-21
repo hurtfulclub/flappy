@@ -22,20 +22,22 @@ class Bird(Sprite):
         self.jump_speed = self.gamesettings.jump_speed
         self.speeddif = self.max_speed - self.jump_speed
         self.maxrot = -90
-        self.minrot = 50
+        self.minrot = 35
         self.rotdif = self.maxrot - self.minrot
-        self.scalefactor = self.rotdif / self.speeddif
+        self.scalefactor = self.rotdif / self.max_speed
         self.angle = 0
 
         self.scale_bird()
         self.rect = self.original_img.get_rect()
+        self.original_img.get_rect().x = self.initx
+        self.original_img.get_rect().y = self.inity
         self.rect.x = self.initx
         self.rect.y = self.inity 
     
     # func to draw bird to screen
 
     def draw_bird(self, drawscreen):
-        #pygame.draw.rect(drawscreen, (255, 0, 0), (self.rect.topleft, self.bird_img.get_size()),2)
+        #pygame.draw.rect(drawscreen, (255, 0, 0), self.rect, self.rect.width)
         drawscreen.blit(self.bird_img,self.rect)
 
     # updates bird position based on speed and gravity. 
@@ -66,12 +68,19 @@ class Bird(Sprite):
     def rotate_bird(self):
         centerref = self.rect.center
         self.bird_img = pygame.transform.rotate(self.original_img, self.find_rotation())
-        self.rect = self.bird_img.get_rect(center=centerref)
+        self.rect = pygame.transform.scale_by(self.original_img, 1).get_rect(center=self.rect.center)
+        self.rect.center = centerref
     
     def find_rotation(self):
-        speeddif = self.speed - self.jump_speed
-        scaled = speeddif * self.scalefactor
-        rotval = self.minrot + scaled
-        print(rotval)
+        scaled = self.speed * self.scalefactor
+        if self.speed < 0:
+            rotval = self.minrot
+        else:
+            rotval = self.minrot + scaled
         return rotval
-        
+
+    def reset_bird(self):
+        self.bird_img = pygame.transform.rotate(self.original_img, 0)
+        self.rect.x = self.initx
+        self.rect.y = self.inity 
+
